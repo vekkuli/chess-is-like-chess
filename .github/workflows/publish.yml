@@ -1,0 +1,65 @@
+name: Update and publish
+
+on:
+  schedule:
+    # Once a day. The search covers the last 72 hours, so a failed run or two loses nothing.
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # To commit new entries.
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Run tests
+        run: python3 -m unittest discover -s tests
+
+      - name: Search the news
+        if: github.event_name != 'push'
+        run: python3 src/update.py
+
+      - name: Commit new entries
+        if: github.event_name != 'push'
+        run: |
+          git add data/entries.json
+          if git diff --cached --quiet; then
+            echo "Nothing new was like chess."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add new chess comparisons"
+          git push
+
+      - name: Build the site
+        run: python3 src/build.py
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

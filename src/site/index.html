@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="light dark">
+  <title>Chess is like chess</title>
+  <meta name="description" content="A running record of things the news has compared to chess.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%232f6f4f'/%3E%3Ctext x='50' y='76' font-size='76' text-anchor='middle' fill='white'%3E♞%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Chess is like <span>chess</span></h1>
+    <p>Golf is like a game of chess. Business is like playing chess. Dating is like chess. This is a running record of the evidence, collected from the news. <a href="#ai">Made with AI.</a></p>
+    <dl>
+      <div><dt>Days since something was compared to chess</dt><dd>$days_since</dd></div>
+      <div><dt>Things that turned out to be like chess</dt><dd>$count</dd></div>
+    </dl>
+  </header>
+  <main>
+$entries
+  </main>
+  <footer>
+    <p>Last updated $updated. Articles are found automatically with the <a href="https://www.gdeltproject.org/" rel="noopener">GDELT Project</a>. Quotes belong to their publishers.</p>
+    <p id="ai"><strong>AI disclaimer:</strong> The code, the design and the text of this site were written by an AI, Claude, following instructions from a human who loves chess. No AI is used to find, pick or rewrite the articles. <a href="https://github.com/vekkuli/chess-is-like-chess#ai-disclaimer" rel="noopener">Full disclaimer</a>.</p>
+    <p>Everything else is like chess, too.</p>
+  </footer>
+</body>
+</html>
