@@ -3,13 +3,15 @@
 import json
 import re
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from filters import classify, clean_sentence, normalize
 from search import search_all
 
 ENTRIES_FILE = Path(__file__).parent.parent / "data" / "entries.json"
+SEEN_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+KEEP_DAYS = 14  # Must be well over the 3 days that the search covers.
 
 
 def load_entries(path=ENTRIES_FILE):
@@ -78,7 +80,7 @@ def add_new(entries, articles):
         seen = datetime.strptime(article["seendate"], "%Y%m%dT%H%M%SZ")
         added.append(
             {
-                "seen": seen.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "seen": seen.strftime(SEEN_FORMAT),
                 "kind": verdict.kind,
                 "title": title,
                 "sentence": sentence,
@@ -91,6 +93,12 @@ def add_new(entries, articles):
     return everything, added, rejected
 
 
+def drop_old(entries, now):
+    """Return the entries seen in the last KEEP_DAYS days."""
+    oldest = (now - timedelta(days=KEEP_DAYS)).strftime(SEEN_FORMAT)
+    return [entry for entry in entries if entry["seen"] >= oldest]  # ISO dates sort as text.
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     articles, errors = search_all()
@@ -99,7 +107,8 @@ def main():
     if errors and not articles:
         sys.exit("Every search failed or came back empty, leaving the entries as they are.")
 
-    entries, added, rejected = add_new(load_entries(), articles)
+    everything, added, rejected = add_new(load_entries(), articles)
+    entries = drop_old(everything, datetime.now(timezone.utc))
     save_entries(entries)
 
     # The log is the easiest way to see how the filter is doing.
@@ -109,7 +118,8 @@ def main():
     print(f"\nRejected {len(set(rejected))}:")
     for reason, sentence in sorted(set(rejected)):
         print(f"  {reason}: {sentence[:160]}")
-    print(f"\n{len(entries)} entries in total.")
+    print(f"\nDropped {len(everything) - len(entries)} older than {KEEP_DAYS} days.")
+    print(f"{len(entries)} entries in total.")
 
 
 if __name__ == "__main__":

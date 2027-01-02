@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 from build import render_page  # noqa: E402
 from filters import clean_sentence  # noqa: E402
 from search import SearchError, TemporaryError, parse_response  # noqa: E402
-from update import add_new, clean_title  # noqa: E402
+from update import add_new, clean_title, drop_old  # noqa: E402
 
 NOW = datetime(2027, 1, 2, 5, 23, tzinfo=timezone.utc)
 
@@ -62,6 +62,11 @@ class UpdateTest(unittest.TestCase):
         )
         entries, _, _ = add_new([], [older, article()])
         self.assertEqual([entry["seen"][:10] for entry in entries], ["2027-01-01", "2026-12-30"])
+
+    def test_drops_old_entries(self):
+        kept = {"seen": "2026-12-19T05:23:00Z"}  # Exactly 14 days before NOW.
+        dropped = {"seen": "2026-12-19T05:22:59Z"}
+        self.assertEqual(drop_old([kept, dropped], NOW), [kept])
 
     def test_skips_unsafe_links(self):
         self.assertEqual(add_new([], [article(url="javascript:alert(1)")])[0], [])

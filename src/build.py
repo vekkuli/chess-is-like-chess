@@ -7,7 +7,7 @@ from itertools import groupby
 from pathlib import Path
 from string import Template
 
-from update import load_entries
+from update import KEEP_DAYS, load_entries
 
 SITE_SOURCE = Path(__file__).parent / "site"
 OUTPUT = Path(__file__).parent.parent / "_site"
@@ -59,6 +59,7 @@ def render_page(entries, now):
     return Template((SITE_SOURCE / "index.html").read_text(encoding="utf-8")).substitute(
         days_since=days_since,
         count=len(entries),
+        keep_days=KEEP_DAYS,
         entries="\n".join(days) or '    <p class="empty">Nothing is like chess. Suspicious.</p>',
         updated=format_date(now.date()),
     )

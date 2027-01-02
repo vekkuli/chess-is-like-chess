@@ -24,6 +24,8 @@ Each entry shows the headline, the offending sentence and a link to the original
 
 The API only covers the last 72 hours. New entries are therefore added to [`data/entries.json`](data/entries.json), which the job commits back to the repo. The job runs once a day, so a failed run or two loses nothing.
 
+Entries are dropped after 14 days, which keeps the page a reasonable size. To change that, edit `KEEP_DAYS` in [`src/update.py`](src/update.py). Dropped entries can still be found in the git history.
+
 ### Filter
 
 [`src/filters.py`](src/filters.py) is plain regular expressions, no LLM. A sentence has to match one of three kinds of comparison:
@@ -73,3 +75,7 @@ After that the [workflow](.github/workflows/publish.yml) runs every day. To sear
 ## Credits
 
 News search by the [GDELT Project](https://www.gdeltproject.org/). Headlines and quotes belong to their publishers.
+
+## License
+
+[MIT](LICENSE). It covers the code, not the headlines and quotes in `data/entries.json`.
